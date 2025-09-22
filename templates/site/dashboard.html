@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}{{ market.name }} — Owner Dashboard{% endblock %}
+{% block navbar_title %}Dashboard{% endblock %}
+{% block nav_dashboard_active %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Dashboard-specific overrides */
+  .top_products {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 250px;
+    row-gap: 10px;
+  }
+</style>
+{% endblock %}
+
+{% block topbar_actions %}
+  <!-- New Product Button + Modal -->
+
+{% endblock %}
+
+{% block content %}
+  <!-- Cards -->
+  <section class="grid">
+    <div class="card">
+      <h3>Revenue</h3>
+      <div class="metric">
+        <div>
+          <div class="value">EURO {{ revenue.revenue }}</div>
+          <div class="kpi">+12.4% vs last week</div>
+        </div>
+        <div class="badge success">+12%</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Orders</h3>
+      <div class="metric">
+        <div>
+          <div class="value">{{ market.done_orders.count }}</div>
+          <div class="kpi">Avg order value EGP 193</div>
+        </div>
+        <div class="badge">🛒</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Visitors</h3>
+      <div class="metric">
+        <div>
+          <div class="value">{{ market.Visitors.count }}</div>
+          <div class="kpi">Conversion 2.1%</div>
+        </div>
+        <div class="badge wait">-1.8%</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Products</h3>
+      <div class="metric">
+        <div>
+          <div class="value">{{ market.products.count }}</div>
+          <div class="kpi">Out of stock 12</div>
+        </div>
+        <div class="badge">📦</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Orders + Side panels -->
+  <section style="display:grid;grid-template-columns:2fr 1fr;gap:18px">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div style="font-weight:800">Recent orders</div>
+        <div class="muted-small">Showing 10 of 1,284</div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Customer</th>
+            <th>Date</th>
+            <th>Total</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in market.market_orders.all %}
+          <tr>
+            <td>{{ order.id }}</td>
+            <td>{{ order.customer_name }}</td>
+            <td>{{ order.date_ordered }}</td>
+            <td>EURO {{ order.product.price }}</td>
+            {% if order.status == 'paid' %}
+              <td><span class="badge success">{{ order.get_status_display }}</span></td>
+            {% elif order.status == 'pending' %}
+              <td><span class="badge wait">{{ order.get_status_display }}</span></td>
+            {% elif order.status == 'shipped' %}
+              <td><span class="badge success">{{ order.get_status_display }}</span></td>
+            {% elif order.status == 'canceled' %}
+              <td><span class="badge warn">{{ order.get_status_display }}</span></td>
+            {% endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="panel">
+        <div style="font-weight:800;margin-bottom:8px">Top products</div>
+        <div class="top_products">
+          {% for top_product in top_3_products %}
+            <div>{{ top_product }}</div>
+            <div class="muted-small">{{ top_product.sold_orders }} sold</div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="font-weight:800;margin-bottom:8px">Activity</div>
+        <div class="muted-small">No unusual activity detected in the last 24 hours.</div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block extra_js %}
+
+{% endblock %}

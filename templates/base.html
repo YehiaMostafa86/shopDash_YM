@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{% block title %}Dashboard{% endblock %}</title>
+  <meta name="description" content="Dashboard Layout" />
+  <!-- Global CSS -->
+   {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="app">
+
+    <!-- =========================
+         📋 SIDEBAR (LEFT NAVIGATION)
+         ========================= -->
+    <aside class="sidebar">
+      <div class="brand">
+        <a href="{% url 'market_profile' market.name %}">
+        <div class="logo">{{ avatar.market_letters }}</div>
+    </a>
+        <div>
+          <h1>{{ market.name }}</h1>
+          <p>Admin panel</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <div class="muted">MAIN</div>
+        <a href="{% url 'dashboard' market.name %}" class="{% block nav_dashboard_active %}{% endblock %}">🏠 Dashboard</a>
+        <a href="{% url 'shop' market.name %}">🛍️ Shop</a>
+        <a href="{% url 'orders_page' market.name %}">🛍️ Orders</a>
+        <a href="{% url 'products_page' market.name %}">📦 Products</a>
+        <a href="#">👥 Customers</a>
+        <a href="#">📊 Analytics</a>
+
+        <div class="muted">SALES</div>
+        <a href="#">💳 Payments</a>
+        <a href="#">🧾 Invoices</a>
+
+        <div class="muted">SETTINGS</div>
+        <a href="#">⚙️ Store settings</a>
+        <a href="#">🔒 Account</a>
+      </nav>
+
+      <div class="footer">
+        <div class="muted-small">Plan: Pro</div>
+        <div class="muted-small">Users: 3 / 20</div>
+      </div>
+    </aside>
+
+    <!-- =========================
+         🔝 TOPBAR + MAIN CONTENT
+         ========================= -->
+    <main class="main">
+      <div class="topbar">
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="font-size:20px;font-weight:800">
+            {% block page_title %}Dashboard{% endblock %}
+          </div>
+          <div class="muted-small">Last 7 days • Updated just now</div>
+        </div>
+
+        <div style="display:flex;gap:12px;align-items:center">
+          <!-- Search -->
+          <div class="search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M21 21l-4.35-4.35" stroke="rgba(255,255,255,0.6)" stroke-width="1.5" stroke-linecap="round"
+                stroke-linejoin="round"></path>
+              <circle cx="11" cy="11" r="6" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"></circle>
+            </svg>
+            <input placeholder="Search orders, products, customers..." />
+          </div>
+
+          <!-- Extra actions (override in child) -->
+          <button class="btn" id="openModal">New Product</button>
+          <div class="modal" id="ProductModal">
+            <div class="modal-content">
+              <h3>Add New Product</h3>
+              <form method="POST" action="{% url 'add_product' %}">
+                {% csrf_token %}
+                <input name="product_market" type="text" value="{{ market.name }}" hidden />
+        
+                <div class="form-group">
+                  <label for="product_name">Product Name</label>
+                  <input name="product_name" type="text" id="productName" placeholder="Enter product name" required />
+                </div>
+        
+                <div class="form-group">
+                  <label for="productType">Product Description</label>
+                  <textarea name="product_description" id="productType" placeholder="Enter product description" required></textarea>
+                </div>
+        
+                <label for="productPrice">Product Price</label>
+                <input name="product_price" type="number" id="productPrice" placeholder="Enter product price" required />
+        
+                <label for="productQuantity">Product Quantity</label>
+                <input name="product_quantity" type="number" id="productQuantity" placeholder="Enter product quantity" required />
+        
+                <label for="productImages">Product Images</label>
+                <input name="product_images" type="file" id="productImages" placeholder="Enter product images" />
+        
+                <div class="modal-actions">
+                  <button type="button" class="close-btn" id="closeModal">Cancel</button>
+                  <input type="submit" class="btn" value="Create">
+                </div>
+              </form>
+            </div>
+          </div>
+          {% block topbar_actions %}{% endblock %}
+
+          <!-- Profile -->
+          <div class="profile">
+            <div style="text-align:right;margin-right:8px">
+              <div style="font-weight:700">{{ market.owner.username }}</div>
+              <div class="muted-small">Owner</div>
+            </div>
+            <a href="{% url 'profile' market.owner.username %}">
+              <div class="avatar">{{ avatar.user_letters }}</div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Page content -->
+      {% block content %}{% endblock %}
+
+      <!-- Footer -->
+      <footer style="color:var(--muted);font-size:13px;padding-top:8px">
+        © 2025 {{ market.name }} • Built for demos
+      </footer>
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script>
+    const modal = document.getElementById('ProductModal');
+    const openBtn = document.getElementById('openModal');
+    const closeBtn = document.getElementById('closeModal');
+  
+    openBtn.onclick = () => { modal.style.display = 'flex'; }
+    closeBtn.onclick = () => { modal.style.display = 'none'; }
+    window.onclick = (e) => { if (e.target == modal) modal.style.display = 'flex'; }
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

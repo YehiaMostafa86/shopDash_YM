@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Products – {{ market.name }}{% endblock %}
+{% block page_title %}My Products{% endblock %}
+{% block content %}
+<div class="container mt-4">
+
+  <div class="products-container">
+    {% for product in market.products.all %}
+    <div class="col-md-3 mb-4">
+      <div class="product-card">
+        
+        <!-- Product Image -->
+        <div class="product-image">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+          {% else %}
+            <img src="{% static 'images/watch.jpg' %}" alt="No image">
+          {% endif %}
+        </div>
+
+        <!-- Product Info -->
+        <div class="product-body">
+          <h5 class="product-title">{{ product.name }}</h5>
+          <p class="product-desc">{{ product.description|truncatewords:12 }}</p>
+          <div class="product-price">{{ product.price }} Ft</div>
+        </div>
+
+        <!-- Actions -->
+        <div class="product-actions">
+          <a href="#" class="btn btn-outline">Details</a>
+          <a href="#" class="btn btn-primary">🛒 Order</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

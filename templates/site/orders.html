@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Orders – {{ market.name }}{% endblock %}
+{% block page_title %}Orders{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <h2 style="margin-bottom:12px;">Orders for {{ market.name }}</h2>
+
+  <!-- Filter Buttons -->
+  <div class="flex gap-8" style="margin-bottom:14px;">
+    <a href="?status=all" class="btn">All</a>
+    <a href="?status=pending" class="btn">Pending</a>
+    <a href="?status=paid" class="btn">Paid</a>
+    <a href="?status=shipped" class="btn">Shipped</a>
+    <a href="?status=canceled" class="btn">Canceled</a>
+  </div>
+
+  <!-- Orders Table -->
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Customer</th>
+        <th>Product</th>
+        <th>Date Ordered</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for order in filtered_orders %}
+      <tr>
+        <td>#{{ order.id }}</td>
+        <td>{{ order.customer_name }}</td>
+        <td>{{ order.product.name }}</td>
+        <td>{{ order.date_ordered|date:"M d, Y H:i" }}</td>
+        <td>
+          {% if order.status == "paid" %}
+            <span class="badge success">Paid</span>
+          {% elif order.status == "shipped" %}
+            <span class="badge success">Shipped</span>
+          {% elif order.status == "pending" %}
+            <span class="badge wait">Pending</span>
+          {% else %}
+            <span class="badge warn">Canceled</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="5" style="text-align:center; padding:20px; color:var(--muted)">
+          No orders found.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

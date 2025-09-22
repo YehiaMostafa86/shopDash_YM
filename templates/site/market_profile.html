@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ market.name }} • Profile{% endblock %}
+
+{% block page_title %}
+  {{ market.name|upper }} Profile
+{% endblock %}
+
+{% block content %}
+<div style="display:grid; gap:24px; margin-top:20px;">
+
+  <!-- Market Info Card -->
+  <div style="background:var(--card-bg); padding:24px; border-radius:12px; box-shadow:var(--shadow)">
+    <h2 style="margin-bottom:12px;">Market Information</h2>
+    <p><strong>Name:</strong> {{ market.name }}</p>
+    <p><strong>Description:</strong> {{ market.description|default:"No description available" }}</p>
+    <p><strong>Owner:</strong> {{ market.owner.username }}</p>
+    <p><strong>Email:</strong> {{ market.owner.email }}</p>
+    <p><strong>Created:</strong> {{ market.date_created|date:"F j, Y" }}</p>
+  </div>
+
+  <!-- Statistics -->
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px;">
+    <div style="background:var(--card-bg); padding:16px; border-radius:10px; text-align:center; box-shadow:var(--shadow)">
+      <h3 style="margin-bottom:4px;">Products</h3>
+      <div style="font-size:24px; font-weight:700">{{ market.products.count }}</div>
+    </div>
+    <div style="background:var(--card-bg); padding:16px; border-radius:10px; text-align:center; box-shadow:var(--shadow)">
+      <h3 style="margin-bottom:4px;">Orders</h3>
+      <div style="font-size:24px; font-weight:700">{{ market.done_orders.count }}</div>
+    </div>
+    <div style="background:var(--card-bg); padding:16px; border-radius:10px; text-align:center; box-shadow:var(--shadow)">
+      <h3 style="margin-bottom:4px;">Customers</h3>
+      <div style="font-size:24px; font-weight:700">{{ market.customers.count }}</div>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div style="display:flex; gap:12px;">
+    <a href="#" class="btn">✏️ Edit Market</a>
+    <a href="#" class="btn">📦 View Products</a>
+    <a href="#" class="btn">🛍️ View Orders</a>
+  </div>
+
+</div>
+{% endblock %}
